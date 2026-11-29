@@ -1,0 +1,82 @@
+// Offline MCP tests against a local mock HTTP server. Labeled seed/test.
+import assert from "node:assert/strict";
+import http from "node:http";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const bin = join(here, "../src/index.mjs");
+
+function startMock() {
+  return new Promise((resolve) => {
+    const server = http.createServer((req, res) => {
+      const url = new URL(req.url, "http://127.0.0.1");
+      const send = (code, obj) => {
+        res.writeHead(code, { "content-type": "application/json" });
+        res.end(JSON.stringify(obj));
+      };
+      if (url.pathname === "/health") return send(200, { ok: true, service: "Invar402", seed: "test" });
+      if (url.pathname === "/search") return send(200, { count: 1, q: url.searchParams.get("q"), services: [{ id: 19, name: "demo", grade: "A", verify: "/verify?id=19" }] });
+      if (url.pathname === "/recommend") return send(200, { need: url.searchParams.get("need"), count: 1, services: [{ id: 19, recommendation: "proceed" }] });
+      if (url.pathname === "/verify") return send(402, { x402Version: 2, error: "payment required", accepts: [{ amount: "2000" }] });
+      send(404, { error: "not_found" });
+    });
+    server.listen(0, "127.0.0.1", () => resolve(server));
+  });
+}
+
+function rpc(child, msg) {
+  return new Promise((resolve, reject) => {
+    let buf = Buffer.alloc(0);
+    const onData = (chunk) => {
+      buf = Buffer.concat([buf, chunk]);
+      const idx = buf.indexOf("\r\n\r\n");
+      if (idx === -1) return;
+      const header = buf.slice(0, idx).toString("utf8");
+      const m = header.match(/Content-Length:\s*(\d+)/i);
+      if (!m) return;
+      const len = Number(m[1]);
+      const start = idx + 4;
+      if (buf.length < start + len) return;
+      child.stdout.off("data", onData);
+      try { resolve(JSON.parse(buf.slice(start, start + len).toString("utf8"))); }
+      catch (e) { reject(e); }
+    };
+    child.stdout.on("data", onData);
+    const body = Buffer.from(JSON.stringify(msg), "utf8");
+    child.stdin.write("Content-Length: " + body.length + "\r\n\r\n");
+    child.stdin.write(body);
+    setTimeout(() => reject(new Error("timeout waiting for " + msg.method)), 8000);
+  });
+}
+
+const mock = await startMock();
+const base = "http://127.0.0.1:" + mock.address().port;
+const child = spawn(process.execPath, [bin], {
+  env: { ...process.env, INVAR402_BASE: base, INVAR402_LABEL: "seed/test" },
+  stdio: ["pipe", "pipe", "inherit"],
+});
+
+try {
+  const init = await rpc(child, { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "test", version: "0" } } });
+  assert.equal(init.result.serverInfo.name, "invar402-mcp");
+  const listed = await rpc(child, { jsonrpc: "2.0", id: 2, method: "tools/list" });
+  const names = listed.result.tools.map((t) => t.name);
+  for (const n of ["health", "search", "recommend", "verify", "services", "check", "preview", "leaderboard"]) {
+    assert.ok(names.includes(n), "missing tool " + n);
+  }
+  const health = await rpc(child, { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "health", arguments: {} } });
+  assert.match(health.result.content[0].text, /"ok": true/);
+  const search = await rpc(child, { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "search", arguments: { q: "btc" } } });
+  assert.match(search.result.content[0].text, /"id": 19/);
+  const verify = await rpc(child, { jsonrpc: "2.0", id: 5, method: "tools/call", params: { name: "verify", arguments: { id: 19 } } });
+  const vtext = verify.result.content[0].text;
+  assert.match(vtext, /paymentRequired": true/);
+  assert.match(vtext, /never pays/);
+  assert.doesNotMatch(vtext, /CDP_API|PRIVATE_KEY|WALLET_PRIVATE_KEY/);
+  console.log("ok    MCP stdio tools + unpaid verify returns 402 quote, no auto-pay");
+} finally {
+  child.kill();
+  mock.close();
+}

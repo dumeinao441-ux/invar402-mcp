@@ -1,0 +1,41 @@
+{
+  "name": "invar402-mcp",
+  "version": "0.1.0",
+  "private": false,
+  "description": "MCP server for Invar402 paid-delivery trust scores. Never holds payment keys and never pays automatically.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "invar402-mcp": "./src/index.mjs"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE",
+    "server.json"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dumeinao441-ux/invar402-mcp.git"
+  },
+  "homepage": "https://invar402.com",
+  "bugs": {
+    "url": "https://github.com/dumeinao441-ux/invar402-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "x402",
+    "invar402",
+    "trust",
+    "agents",
+    "delivery"
+  ],
+  "mcpName": "io.github.dumeinao441-ux/invar402-mcp",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/index.mjs",
+    "test": "node test/test.mjs"
+  }
+}

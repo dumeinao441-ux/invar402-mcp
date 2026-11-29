@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.dumeinao441-ux/invar402-mcp",
+  "description": "Invar402 paid-delivery trust scores for x402 data APIs. Never holds keys or auto-pays.",
+  "repository": {
+    "url": "https://github.com/dumeinao441-ux/invar402-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "invar402-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "INVAR402_BASE",
+          "description": "Optional API base. Defaults to https://invar402.com",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}
