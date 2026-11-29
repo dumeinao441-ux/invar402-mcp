@@ -16,6 +16,8 @@ const TOOLS = [
   { name: "recommend", description: "Free need-based service recommendations.", inputSchema: { type: "object", properties: { need: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 10 } }, required: ["need"], additionalProperties: false } },
   { name: "preview", description: "Free sample of three full /verify reports.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
   { name: "leaderboard", description: "Free host-level mean scores.", inputSchema: { type: "object", properties: { limit: { type: "integer", minimum: 1, maximum: 100 }, offset: { type: "integer", minimum: 0 } }, additionalProperties: false } },
+  { name: "rankings", description: "Free category rankings. Omit category to list categories and the top service in each. Pass category (for example crypto-price, weather, or fx) for a ranked list sorted by paid-delivery result then grade.", inputSchema: { type: "object", properties: { category: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 50 }, offset: { type: "integer", minimum: 0 } }, additionalProperties: false } },
+  { name: "compare", description: "Free price-vs-quality compare of similar services. Pass id, q, or category. Returns price, grade, delivery status, and a value_pick.", inputSchema: { type: "object", properties: { id: { type: "integer" }, q: { type: "string" }, category: { type: "string" }, limit: { type: "integer", minimum: 2, maximum: 10 } }, additionalProperties: false } },
   { name: "verify", description: "Unpaid GET /verify. If payment is required, returns the 402 quote; this server never pays.", inputSchema: { type: "object", properties: { id: { type: "integer" }, url: { type: "string" } }, additionalProperties: false } },
   { name: "services", description: "Unpaid GET /services. If payment is required, returns the 402 quote; this server never pays.", inputSchema: { type: "object", properties: { category: { type: "string" }, level: { type: "string" }, q: { type: "string" }, limit: { type: "integer" } }, additionalProperties: false } },
 ];
@@ -55,6 +57,11 @@ async function callTool(name, args) {
   if (name === "recommend") return getJson("/recommend" + qs({ need: args.need, limit: args.limit }));
   if (name === "preview") return getJson("/preview");
   if (name === "leaderboard") return getJson("/leaderboard" + qs({ limit: args.limit, offset: args.offset }));
+  if (name === "rankings") return getJson("/rankings" + qs({ category: args.category, limit: args.limit, offset: args.offset }));
+  if (name === "compare") {
+    if (args.id === undefined && !args.q && !args.category) return { status: 400, paymentRequired: false, body: { error: "pass id, q, or category" }, url: BASE + "/compare" };
+    return getJson("/compare" + qs({ id: args.id, q: args.q, category: args.category, limit: args.limit }));
+  }
   if (name === "verify") {
     if (args.id === undefined && !args.url) return { status: 400, paymentRequired: false, body: { error: "pass id or url" }, url: BASE + "/verify" };
     const out = await getJson("/verify" + qs({ id: args.id, url: args.url }));

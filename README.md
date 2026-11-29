@@ -88,6 +88,8 @@ Free routes (rate-limited by the API):
 - `recommend` — Need-based picks, such as `btc-fees` or `bitcoin mempool fees`
 - `preview` — Three sample `/verify` reports in the paid shape
 - `leaderboard` — Host-level mean scores
+- `rankings` — Category rankings (omit `category` to list categories; pass e.g. `crypto-price` or `weather` for a ranked list)
+- `compare` — Price-vs-quality compare (`id`, `q`, or `category`) with a `value_pick`
 
 Unpaid paid routes (this server does not pay):
 

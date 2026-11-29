@@ -19,6 +19,8 @@ function startMock() {
       if (url.pathname === "/health") return send(200, { ok: true, service: "Invar402", seed: "test" });
       if (url.pathname === "/search") return send(200, { count: 1, q: url.searchParams.get("q"), services: [{ id: 19, name: "demo", grade: "A", verify: "/verify?id=19" }] });
       if (url.pathname === "/recommend") return send(200, { need: url.searchParams.get("need"), count: 1, services: [{ id: 19, recommendation: "proceed" }] });
+      if (url.pathname === "/rankings") return send(200, { sort: "delivery_then_grade", category: url.searchParams.get("category") || null, categories: [{ category: "crypto-price", count: 1, top: { id: 58, grade: "A" } }], items: url.searchParams.get("category") ? [{ rank: 1, id: 58, grade: "A", delivery_status: "verified" }] : undefined });
+      if (url.pathname === "/compare") return send(200, { category: "crypto-price", items: [{ id: 58, role: "peer", price_usdc: 0.001, grade: "A", delivery_status: "verified", value_pick: true }], value_pick: { id: 58, reason: "Lowest price among paid-delivery verified services in this set ($0.001 USDC)." } });
       if (url.pathname === "/verify") return send(402, { x402Version: 2, error: "payment required", accepts: [{ amount: "2000" }] });
       send(404, { error: "not_found" });
     });
@@ -63,13 +65,19 @@ try {
   assert.equal(init.result.serverInfo.name, "invar402-mcp");
   const listed = await rpc(child, { jsonrpc: "2.0", id: 2, method: "tools/list" });
   const names = listed.result.tools.map((t) => t.name);
-  for (const n of ["health", "search", "recommend", "verify", "services", "check", "preview", "leaderboard"]) {
+  for (const n of ["health", "search", "recommend", "verify", "services", "check", "preview", "leaderboard", "rankings", "compare"]) {
     assert.ok(names.includes(n), "missing tool " + n);
   }
   const health = await rpc(child, { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "health", arguments: {} } });
   assert.match(health.result.content[0].text, /"ok": true/);
   const search = await rpc(child, { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "search", arguments: { q: "btc" } } });
   assert.match(search.result.content[0].text, /"id": 19/);
+  const ranks = await rpc(child, { jsonrpc: "2.0", id: 6, method: "tools/call", params: { name: "rankings", arguments: { category: "crypto-price" } } });
+  assert.match(ranks.result.content[0].text, /"id": 58/);
+  assert.match(ranks.result.content[0].text, /delivery_then_grade/);
+  const cmp = await rpc(child, { jsonrpc: "2.0", id: 7, method: "tools/call", params: { name: "compare", arguments: { category: "crypto-price" } } });
+  assert.match(cmp.result.content[0].text, /value_pick/);
+  assert.match(cmp.result.content[0].text, /"id": 58/);
   const verify = await rpc(child, { jsonrpc: "2.0", id: 5, method: "tools/call", params: { name: "verify", arguments: { id: 19 } } });
   const vtext = verify.result.content[0].text;
   assert.match(vtext, /paymentRequired": true/);
