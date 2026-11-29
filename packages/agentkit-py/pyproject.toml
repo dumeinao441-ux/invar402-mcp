@@ -1,0 +1,37 @@
+[project]
+name = "invar402-agentkit"
+version = "0.1.0"
+description = "Coinbase AgentKit (Python) action provider for Invar402. Never holds payment keys and never pays automatically."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Invar402" }]
+keywords = ["invar402", "agentkit", "coinbase", "x402", "agents"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+  "coinbase-agentkit>=0.7.0",
+  "pydantic>=2.0",
+]
+
+[project.urls]
+Homepage = "https://invar402.com"
+Repository = "https://github.com/dumeinao441-ux/invar402-mcp"
+Issues = "https://github.com/dumeinao441-ux/invar402-mcp/issues"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,57 @@
+{
+  "name": "langchain-invar402",
+  "version": "0.1.0",
+  "private": false,
+  "description": "LangChain tools for Invar402 paid-delivery trust scores. Never holds payment keys and never pays automatically.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dumeinao441-ux/invar402-mcp.git",
+    "directory": "packages/langchain-js"
+  },
+  "homepage": "https://invar402.com",
+  "bugs": {
+    "url": "https://github.com/dumeinao441-ux/invar402-mcp/issues"
+  },
+  "keywords": [
+    "invar402",
+    "langchain",
+    "x402",
+    "agents",
+    "trust"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "tsc",
+    "test": "tsc && node test/test.mjs"
+  },
+  "dependencies": {
+    "invar402-client": "file:../client"
+  },
+  "peerDependencies": {
+    "@langchain/core": ">=0.3.0",
+    "zod": "^3.22.0 || ^4.0.0"
+  },
+  "devDependencies": {
+    "@langchain/core": "^1.5.1",
+    "typescript": "^5.9.0",
+    "zod": "^3.25.0"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "name": "invar402-client",
+  "version": "0.1.0",
+  "private": false,
+  "description": "HTTP client for Invar402 paid-delivery trust scores. Never holds payment keys and never pays automatically.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dumeinao441-ux/invar402-mcp.git",
+    "directory": "packages/client"
+  },
+  "homepage": "https://invar402.com",
+  "bugs": {
+    "url": "https://github.com/dumeinao441-ux/invar402-mcp/issues"
+  },
+  "keywords": [
+    "invar402",
+    "x402",
+    "trust",
+    "agents",
+    "delivery"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node test/test.mjs",
+    "test:live": "node test/live-smoke.mjs"
+  }
+}

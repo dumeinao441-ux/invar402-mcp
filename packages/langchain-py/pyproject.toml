@@ -1,0 +1,38 @@
+[project]
+name = "langchain-invar402"
+version = "0.1.0"
+description = "LangChain tools for Invar402 paid-delivery trust scores. Never holds payment keys and never pays automatically."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Invar402" }]
+keywords = ["invar402", "langchain", "x402", "agents", "trust"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+  "langchain-core>=0.3.0",
+]
+
+[project.urls]
+Homepage = "https://invar402.com"
+Repository = "https://github.com/dumeinao441-ux/invar402-mcp"
+Issues = "https://github.com/dumeinao441-ux/invar402-mcp/issues"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+markers = ["live: hits live free Invar402 routes"]

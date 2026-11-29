@@ -1,0 +1,57 @@
+{
+  "name": "invar402-agentkit",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Coinbase AgentKit action provider for Invar402. Never holds payment keys and never pays automatically.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dumeinao441-ux/invar402-mcp.git",
+    "directory": "packages/agentkit"
+  },
+  "homepage": "https://invar402.com",
+  "bugs": {
+    "url": "https://github.com/dumeinao441-ux/invar402-mcp/issues"
+  },
+  "keywords": [
+    "invar402",
+    "agentkit",
+    "coinbase",
+    "x402",
+    "agents"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "tsc",
+    "test": "tsc && node test/test.mjs"
+  },
+  "dependencies": {
+    "invar402-client": "file:../client"
+  },
+  "peerDependencies": {
+    "@coinbase/agentkit": ">=0.7.0",
+    "zod": "^3.22.0 || ^4.0.0"
+  },
+  "devDependencies": {
+    "@coinbase/agentkit": "^0.10.4",
+    "typescript": "^5.9.0",
+    "zod": "^3.25.0"
+  }
+}

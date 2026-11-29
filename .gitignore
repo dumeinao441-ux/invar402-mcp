@@ -1,3 +1,12 @@
 node_modules/
 .npm/
 *.log
+dist/
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.DS_Store
+package-lock.json

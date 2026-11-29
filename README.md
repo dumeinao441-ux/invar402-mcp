@@ -1,14 +1,39 @@
-# invar402-mcp
+# Invar402 public packages
 
-A stdio [MCP](https://modelcontextprotocol.io) server for [Invar402](https://invar402.com). It adds Invar402's free discovery tools and unpaid paid-route quotes to an agent's tool list.
-
-The server never holds a wallet, API key, or facilitator secret, and it never pays automatically. When `/verify` or `/services` requires payment, the tool returns the x402 quote in-band. The host agent's own wallet decides whether to pay.
+This repository holds the [Invar402](https://invar402.com) MCP server and thin plugins for other agent frameworks. Every package is our own MIT-licensed code. None of them hold a wallet, API key, or facilitator secret, and none of them pay automatically.
 
 Website: https://invar402.com
 Network: Base (`eip155:8453`)
 Paid lookup: $0.002 USDC
 
-## Install and run
+Paid `/verify` and `/services` calls return the x402 402 quote unless the developer opts in with **both** a `payWithX402` / `pay_with_x402` flag and a host-provided x402 fetch wrapper. Packages will not build a payer from a private key or from an AgentKit wallet.
+
+## Packages
+
+| Folder | Registry name | What it is |
+| --- | --- | --- |
+| (repo root) | `invar402-mcp` (npm) | Stdio MCP server |
+| `packages/client` | `invar402-client` (npm) | Shared HTTP client |
+| `packages/agentkit` | `invar402-agentkit` (npm) | Coinbase AgentKit action provider (TypeScript) |
+| `packages/agentkit-py` | `invar402-agentkit` (PyPI) | Coinbase AgentKit action provider (Python) |
+| `packages/langchain-py` | `langchain-invar402` (PyPI) | LangChain tools (Python) |
+| `packages/langchain-js` | `langchain-invar402` (npm) | LangChain tools (JavaScript) |
+| `packages/ai-sdk` | `invar402-ai-sdk` (npm) | Vercel AI SDK tool factory |
+
+These names were unpublished (available) on npm and PyPI as of 29 Nov 2026. They are **not published yet**. Until then, clone this repository and install the folder you need. See [PUBLISH.md](./PUBLISH.md) for the exact publish commands.
+
+```bash
+git clone https://github.com/dumeinao441-ux/invar402-mcp.git
+cd invar402-mcp
+npm test                 # MCP server only
+bash scripts/test-all.sh # every package, plus a live free-route smoke test
+```
+
+Set `INVAR402_LIVE=0` to skip the live smoke test.
+
+## invar402-mcp
+
+A stdio [MCP](https://modelcontextprotocol.io) server. It adds Invar402's free discovery tools and unpaid paid-route quotes to an agent's tool list. When `/verify` or `/services` requires payment, the tool returns the x402 quote in-band. The host agent's own wallet decides whether to pay.
 
 Requires Node.js 18 or later. Zero dependencies.
 
@@ -23,7 +48,7 @@ Optional environment:
 - `INVAR402_BASE` — API base, default `https://invar402.com`
 - `INVAR402_LABEL` — included in the User-Agent
 
-## Claude Desktop
+### Claude Desktop
 
 Add this to the Claude Desktop MCP config (then restart Claude):
 
@@ -38,7 +63,7 @@ Add this to the Claude Desktop MCP config (then restart Claude):
 }
 ```
 
-## Cursor
+### Cursor
 
 Add this to `.cursor/mcp.json` or the Cursor MCP settings:
 
@@ -53,7 +78,7 @@ Add this to `.cursor/mcp.json` or the Cursor MCP settings:
 }
 ```
 
-## Tools
+### Tools
 
 Free routes (rate-limited by the API):
 
@@ -71,7 +96,7 @@ Unpaid paid routes (this server does not pay):
 
 To get a full paid record, use an x402 client or start a 3-call weekly trial at `https://invar402.com/trial`. See also `https://invar402.com/llms.txt`.
 
-## Example
+### Example
 
 Ask the agent: "Recommend an x402 service for bitcoin mempool fees, then preview the report shape."
 
@@ -79,4 +104,4 @@ The agent should call `recommend` with `need=btc-fees`, then `preview` or `check
 
 ## License
 
-MIT. This package is our own code. Public MIT clients were used only as shape guides. No payment keys are included.
+MIT. This package is our own code. Public MIT and Apache clients were used only as shape guides. No payment keys are included.

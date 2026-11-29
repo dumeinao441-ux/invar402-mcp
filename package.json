@@ -2,7 +2,7 @@
   "name": "invar402-mcp",
   "version": "0.1.0",
   "private": false,
-  "description": "MCP server for Invar402 paid-delivery trust scores. Never holds payment keys and never pays automatically.",
+  "description": "Invar402 MCP server and agent-framework plugins. Never holds payment keys and never pays automatically.",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -36,6 +36,8 @@
   },
   "scripts": {
     "start": "node src/index.mjs",
-    "test": "node test/test.mjs"
+    "test": "node test/test.mjs",
+    "test:all": "bash scripts/test-all.sh",
+    "test:live": "node packages/client/test/live-smoke.mjs"
   }
 }
