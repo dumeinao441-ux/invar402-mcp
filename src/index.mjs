@@ -20,6 +20,7 @@ const TOOLS = [
   { name: "compare", description: "Free price-vs-quality compare of similar services. Pass id, q, or category. Returns price, grade, delivery status, and a value_pick.", inputSchema: { type: "object", properties: { id: { type: "integer" }, q: { type: "string" }, category: { type: "string" }, limit: { type: "integer", minimum: 2, maximum: 10 } }, additionalProperties: false } },
   { name: "verify", description: "Unpaid GET /verify. If payment is required, returns the 402 quote; this server never pays.", inputSchema: { type: "object", properties: { id: { type: "integer" }, url: { type: "string" } }, additionalProperties: false } },
   { name: "services", description: "Unpaid GET /services. If payment is required, returns the 402 quote; this server never pays.", inputSchema: { type: "object", properties: { category: { type: "string" }, level: { type: "string" }, q: { type: "string" }, limit: { type: "integer" } }, additionalProperties: false } },
+  { name: "verify_bulk", description: "Unpaid GET /verify/bulk for up to 20 catalog ids. If payment is required, returns the 402 quote; this server never pays.", inputSchema: { type: "object", properties: { ids: { type: "string", description: "Comma-separated catalog ids, e.g. 19,14,58" } }, required: ["ids"], additionalProperties: false } },
 ];
 
 function qs(params) {
@@ -74,6 +75,14 @@ async function callTool(name, args) {
     const out = await getJson("/services" + qs({ category: args.category, level: args.level, q: args.q, limit: args.limit }));
     if (out.paymentRequired) {
       out.body = { note: "Payment required. This MCP server never pays or stores keys.", quote: out.body, url: out.url };
+    }
+    return out;
+  }
+  if (name === "verify_bulk") {
+    if (!args.ids) return { status: 400, paymentRequired: false, body: { error: "pass ids" }, url: BASE + "/verify/bulk" };
+    const out = await getJson("/verify/bulk" + qs({ ids: args.ids }));
+    if (out.paymentRequired) {
+      out.body = { note: "Payment required. This MCP server never pays or stores keys. Use an x402 client if you want the bulk record.", quote: out.body, url: out.url };
     }
     return out;
   }

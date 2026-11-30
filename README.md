@@ -95,6 +95,7 @@ Unpaid paid routes (this server does not pay):
 
 - `verify` — GET `/verify`. If payment is required, returns the 402 quote
 - `services` — GET `/services`. If payment is required, returns the 402 quote
+- `verify_bulk` — GET `/verify/bulk?ids=...`. If payment is required, returns the 402 quote. Flat $0.01 USDC for up to 20 ids. This server never pays.
 
 To get a full paid record, use an x402 client or start a 3-call weekly trial at `https://invar402.com/trial`. See also `https://invar402.com/llms.txt`.
 

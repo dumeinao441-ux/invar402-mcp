@@ -22,6 +22,7 @@ function startMock() {
       if (url.pathname === "/rankings") return send(200, { sort: "delivery_then_grade", category: url.searchParams.get("category") || null, categories: [{ category: "crypto-price", count: 1, top: { id: 58, grade: "A" } }], items: url.searchParams.get("category") ? [{ rank: 1, id: 58, grade: "A", delivery_status: "verified" }] : undefined });
       if (url.pathname === "/compare") return send(200, { category: "crypto-price", items: [{ id: 58, role: "peer", price_usdc: 0.001, grade: "A", delivery_status: "verified", value_pick: true }], value_pick: { id: 58, reason: "Lowest price among paid-delivery verified services in this set ($0.001 USDC)." } });
       if (url.pathname === "/verify") return send(402, { x402Version: 2, error: "payment required", accepts: [{ amount: "2000" }] });
+      if (url.pathname === "/verify/bulk") return send(402, { x402Version: 2, error: "payment required", accepts: [{ amount: "10000" }], resource: { serviceName: "Invar402 bulk trust scores" } });
       send(404, { error: "not_found" });
     });
     server.listen(0, "127.0.0.1", () => resolve(server));
@@ -65,7 +66,7 @@ try {
   assert.equal(init.result.serverInfo.name, "invar402-mcp");
   const listed = await rpc(child, { jsonrpc: "2.0", id: 2, method: "tools/list" });
   const names = listed.result.tools.map((t) => t.name);
-  for (const n of ["health", "search", "recommend", "verify", "services", "check", "preview", "leaderboard", "rankings", "compare"]) {
+  for (const n of ["health", "search", "recommend", "verify", "services", "check", "preview", "leaderboard", "rankings", "compare", "verify_bulk"]) {
     assert.ok(names.includes(n), "missing tool " + n);
   }
   const health = await rpc(child, { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "health", arguments: {} } });
@@ -83,7 +84,13 @@ try {
   assert.match(vtext, /paymentRequired": true/);
   assert.match(vtext, /never pays/);
   assert.doesNotMatch(vtext, /CDP_API|PRIVATE_KEY|WALLET_PRIVATE_KEY/);
-  console.log("ok    MCP stdio tools + unpaid verify returns 402 quote, no auto-pay");
+  const bulk = await rpc(child, { jsonrpc: "2.0", id: 8, method: "tools/call", params: { name: "verify_bulk", arguments: { ids: "19,14" } } });
+  const btext = bulk.result.content[0].text;
+  assert.match(btext, /paymentRequired": true/);
+  assert.match(btext, /never pays/);
+  assert.match(btext, /10000/);
+  assert.doesNotMatch(btext, /CDP_API|PRIVATE_KEY|WALLET_PRIVATE_KEY/);
+  console.log("ok    MCP stdio tools + unpaid verify and verify_bulk return 402 quotes, no auto-pay");
 } finally {
   child.kill();
   mock.close();
