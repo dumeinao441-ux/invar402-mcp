@@ -7,6 +7,12 @@ cd "$ROOT"
 echo "== invar402-mcp =="
 node test/test.mjs
 
+echo "== invar402-mcp official SDK stdio interop =="
+node test/stdio-sdk-interop.mjs
+
+echo "== invar402-mcp npm pack + npx =="
+node test/pack-npx.mjs
+
 echo "== invar402-client =="
 node packages/client/test/test.mjs
 

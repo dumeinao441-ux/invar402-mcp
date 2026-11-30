@@ -42,7 +42,7 @@ function startMock() {
   });
 }
 
-function rpc(child, msg) {
+function rpcContentLength(child, msg) {
   return new Promise((resolve, reject) => {
     let buf = Buffer.alloc(0);
     const onData = (chunk) => {
@@ -67,63 +67,109 @@ function rpc(child, msg) {
   });
 }
 
+function rpcNdjson(child, msg) {
+  return new Promise((resolve, reject) => {
+    let buf = Buffer.alloc(0);
+    const onData = (chunk) => {
+      buf = Buffer.concat([buf, chunk]);
+      const text = buf.toString("utf8");
+      if (/Content-Length:/i.test(text)) {
+        child.stdout.off("data", onData);
+        reject(new Error("NDJSON client received Content-Length output: " + text.slice(0, 200)));
+        return;
+      }
+      const nl = buf.indexOf("\n");
+      if (nl === -1) return;
+      const line = buf.slice(0, nl).toString("utf8").trim();
+      child.stdout.off("data", onData);
+      try { resolve(JSON.parse(line)); }
+      catch (e) { reject(e); }
+    };
+    child.stdout.on("data", onData);
+    child.stdin.write(JSON.stringify(msg) + "\n");
+    setTimeout(() => reject(new Error("timeout waiting for " + msg.method)), 8000);
+  });
+}
+
+function spawnServer(base) {
+  return spawn(process.execPath, [bin], {
+    env: { ...process.env, INVAR402_BASE: base, INVAR402_LABEL: "seed/test" },
+    stdio: ["pipe", "pipe", "inherit"],
+  });
+}
+
 const mock = await startMock();
 const base = "http://127.0.0.1:" + mock.address().port;
-const child = spawn(process.execPath, [bin], {
-  env: { ...process.env, INVAR402_BASE: base, INVAR402_LABEL: "seed/test" },
-  stdio: ["pipe", "pipe", "inherit"],
-});
+const child = spawnServer(base);
 
 try {
-  const init = await rpc(child, { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "test", version: "0" } } });
+  const init = await rpcContentLength(child, { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "test", version: "0" } } });
   assert.equal(init.result.serverInfo.name, "invar402-mcp");
-  const listed = await rpc(child, { jsonrpc: "2.0", id: 2, method: "tools/list" });
+  const listed = await rpcContentLength(child, { jsonrpc: "2.0", id: 2, method: "tools/list" });
   const names = listed.result.tools.map((t) => t.name);
   for (const n of ["health", "search", "recommend", "verify", "services", "check", "preview", "leaderboard", "rankings", "compare", "verify_bulk", "watch_create", "watch_changes", "get_history", "seller_selfcheck"]) {
     assert.ok(names.includes(n), "missing tool " + n);
   }
-  const health = await rpc(child, { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "health", arguments: {} } });
+  const health = await rpcContentLength(child, { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "health", arguments: {} } });
   assert.match(health.result.content[0].text, /"ok": true/);
-  const search = await rpc(child, { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "search", arguments: { q: "btc" } } });
+  const search = await rpcContentLength(child, { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "search", arguments: { q: "btc" } } });
   assert.match(search.result.content[0].text, /"id": 19/);
-  const ranks = await rpc(child, { jsonrpc: "2.0", id: 6, method: "tools/call", params: { name: "rankings", arguments: { category: "crypto-price" } } });
+  const ranks = await rpcContentLength(child, { jsonrpc: "2.0", id: 6, method: "tools/call", params: { name: "rankings", arguments: { category: "crypto-price" } } });
   assert.match(ranks.result.content[0].text, /"id": 58/);
   assert.match(ranks.result.content[0].text, /delivery_then_grade/);
-  const cmp = await rpc(child, { jsonrpc: "2.0", id: 7, method: "tools/call", params: { name: "compare", arguments: { category: "crypto-price" } } });
+  const cmp = await rpcContentLength(child, { jsonrpc: "2.0", id: 7, method: "tools/call", params: { name: "compare", arguments: { category: "crypto-price" } } });
   assert.match(cmp.result.content[0].text, /value_pick/);
   assert.match(cmp.result.content[0].text, /"id": 58/);
-  const verify = await rpc(child, { jsonrpc: "2.0", id: 5, method: "tools/call", params: { name: "verify", arguments: { id: 19 } } });
+  const verify = await rpcContentLength(child, { jsonrpc: "2.0", id: 5, method: "tools/call", params: { name: "verify", arguments: { id: 19 } } });
   const vtext = verify.result.content[0].text;
   assert.match(vtext, /paymentRequired": true/);
   assert.match(vtext, /never pays/);
   assert.doesNotMatch(vtext, /CDP_API|PRIVATE_KEY|WALLET_PRIVATE_KEY/);
-  const bulk = await rpc(child, { jsonrpc: "2.0", id: 8, method: "tools/call", params: { name: "verify_bulk", arguments: { ids: "19,14" } } });
+  const bulk = await rpcContentLength(child, { jsonrpc: "2.0", id: 8, method: "tools/call", params: { name: "verify_bulk", arguments: { ids: "19,14" } } });
   const btext = bulk.result.content[0].text;
   assert.match(btext, /paymentRequired": true/);
   assert.match(btext, /never pays/);
   assert.match(btext, /10000/);
   assert.doesNotMatch(btext, /CDP_API|PRIVATE_KEY|WALLET_PRIVATE_KEY/);
-  const wcreate = await rpc(child, { jsonrpc: "2.0", id: 9, method: "tools/call", params: { name: "watch_create", arguments: { ids: "19,14" } } });
+  const wcreate = await rpcContentLength(child, { jsonrpc: "2.0", id: 9, method: "tools/call", params: { name: "watch_create", arguments: { ids: "19,14" } } });
   const wct = wcreate.result.content[0].text;
   assert.match(wct, /"token"/);
   assert.match(wct, /expires_in_days/);
-  const wch = await rpc(child, { jsonrpc: "2.0", id: 10, method: "tools/call", params: { name: "watch_changes", arguments: { token: "ab" + "cd".repeat(31) } } });
+  const wch = await rpcContentLength(child, { jsonrpc: "2.0", id: 10, method: "tools/call", params: { name: "watch_changes", arguments: { token: "ab" + "cd".repeat(31) } } });
   assert.match(wch.result.content[0].text, /"changes"/);
-  const hist = await rpc(child, { jsonrpc: "2.0", id: 11, method: "tools/call", params: { name: "get_history", arguments: { id: 19, days: 30 } } });
+  const hist = await rpcContentLength(child, { jsonrpc: "2.0", id: 11, method: "tools/call", params: { name: "get_history", arguments: { id: 19, days: 30 } } });
   const histBody = JSON.parse(hist.result.content[0].text);
   assert.equal(histBody.status, 200);
   assert.ok(histBody.paymentRequired !== true);
   assert.equal(histBody.body.id, 19);
   assert.equal(histBody.body.data_since, "2026-11-24");
-  const sc = await rpc(child, { jsonrpc: "2.0", id: 12, method: "tools/call", params: { name: "seller_selfcheck", arguments: { url: "https://good.example.com/v1" } } });
+  const sc = await rpcContentLength(child, { jsonrpc: "2.0", id: 12, method: "tools/call", params: { name: "seller_selfcheck", arguments: { url: "https://good.example.com/v1" } } });
   const scBody = JSON.parse(sc.result.content[0].text);
   assert.equal(scBody.status, 200);
   assert.ok(scBody.paymentRequired !== true);
   assert.equal(scBody.body.paid, false);
   assert.equal(scBody.body.http_402, true);
   assert.doesNotMatch(wct + wch.result.content[0].text + hist.result.content[0].text + sc.result.content[0].text, /CDP_API|PRIVATE_KEY|WALLET_PRIVATE_KEY/);
-  console.log("ok    MCP stdio tools + unpaid quotes, watch, get_history, and seller_selfcheck, no auto-pay");
+  assert.equal(init.result.serverInfo.version, "0.1.1");
+  console.log("ok    MCP Content-Length framing tools + unpaid quotes, watch, get_history, and seller_selfcheck, no auto-pay");
 } finally {
   child.kill();
+}
+
+const ndjsonChild = spawnServer(base);
+try {
+  const init = await rpcNdjson(ndjsonChild, { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "test-ndjson", version: "0" } } });
+  assert.equal(init.result.serverInfo.name, "invar402-mcp");
+  assert.equal(init.result.serverInfo.version, "0.1.1");
+  const listed = await rpcNdjson(ndjsonChild, { jsonrpc: "2.0", id: 2, method: "tools/list" });
+  const names = listed.result.tools.map((t) => t.name);
+  assert.ok(names.includes("health") && names.includes("search"));
+  const health = await rpcNdjson(ndjsonChild, { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "health", arguments: {} } });
+  assert.match(health.result.content[0].text, /"ok": true/);
+  const search = await rpcNdjson(ndjsonChild, { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "search", arguments: { q: "btc" } } });
+  assert.match(search.result.content[0].text, /"id": 19/);
+  console.log("ok    MCP newline-delimited JSON framing (initialize, listTools, health, search)");
+} finally {
+  ndjsonChild.kill();
   mock.close();
 }

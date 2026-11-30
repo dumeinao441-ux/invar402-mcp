@@ -4,7 +4,7 @@
 import { Buffer } from "node:buffer";
 import { stdin, stdout, stderr } from "node:process";
 
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 const BASE = (process.env.INVAR402_BASE || "https://invar402.com").replace(/\/+$/, "");
 const LABEL = process.env.INVAR402_LABEL || "invar402-mcp";
 const UA = `invar402-mcp/${VERSION} (${LABEL})`;
@@ -150,12 +150,33 @@ async function handle(msg) {
   return errorPayload(id, -32601, "Method not found: " + method);
 }
 
-// Content-Length framing, with a newline-JSON fallback for tests.
+// MCP stdio is newline-delimited JSON (one JSON message per line).
+// Content-Length output is used only if the client's first message used it.
 let buf = Buffer.alloc(0);
+let framingDecided = false;
+let useContentLength = false;
+
+function setFraming(isContentLength) {
+  if (!framingDecided) {
+    useContentLength = isContentLength;
+    framingDecided = true;
+  }
+}
+
 function writeMsg(obj) {
   const body = Buffer.from(JSON.stringify(obj), "utf8");
-  stdout.write("Content-Length: " + body.length + "\r\n\r\n");
-  stdout.write(body);
+  if (useContentLength) {
+    stdout.write("Content-Length: " + body.length + "\r\n\r\n");
+    stdout.write(body);
+  } else {
+    stdout.write(body);
+    stdout.write("\n");
+  }
+}
+
+function startsWithContentLengthHeader(buffer) {
+  const peek = buffer.toString("utf8", 0, Math.min(buffer.length, 32));
+  return /^Content-Length:/i.test(peek);
 }
 
 function consume() {
@@ -171,15 +192,18 @@ function consume() {
       if (buf.length < start + len) return;
       const raw = buf.slice(start, start + len).toString("utf8");
       buf = buf.slice(start + len);
+      setFraming(true);
       dispatch(raw);
       continue;
     }
-    // Fallback: a complete JSON line (for local tests)
+    // Incomplete Content-Length header: wait, do not treat as a JSON line.
+    if (startsWithContentLengthHeader(buf)) return;
     const nl = buf.indexOf("\n");
     if (nl === -1) return;
     const line = buf.slice(0, nl).toString("utf8").trim();
     buf = buf.slice(nl + 1);
     if (!line) continue;
+    setFraming(false);
     dispatch(line);
   }
 }

@@ -1,6 +1,6 @@
 {
   "name": "invar402-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": false,
   "description": "Invar402 MCP server and agent-framework plugins. Never holds payment keys and never pays automatically.",
   "license": "MIT",
@@ -39,7 +39,9 @@
     "start": "node src/index.mjs",
     "test": "node test/test.mjs",
     "test:all": "bash scripts/test-all.sh",
-    "test:live": "node packages/client/test/live-smoke.mjs"
+    "test:live": "node packages/client/test/live-smoke.mjs",
+    "test:stdio-sdk": "node test/stdio-sdk-interop.mjs",
+    "test:pack": "node test/pack-npx.mjs"
   },
   "author": "invar402"
 }
