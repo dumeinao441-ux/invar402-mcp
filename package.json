@@ -41,7 +41,8 @@
     "test:all": "bash scripts/test-all.sh",
     "test:live": "node packages/client/test/live-smoke.mjs",
     "test:stdio-sdk": "node test/stdio-sdk-interop.mjs",
-    "test:pack": "node test/pack-npx.mjs"
+    "test:pack": "node test/pack-npx.mjs",
+    "test:docker": "node test/docker-stdio.mjs"
   },
   "author": "invar402"
 }

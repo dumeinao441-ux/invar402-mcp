@@ -1,0 +1,16 @@
+.git
+.github
+.dry-run
+.venv
+**/.venv
+**/node_modules
+**/dist
+**/.pytest_cache
+**/*.egg-info
+**/__pycache__
+packages
+test
+scripts
+*.tgz
+*.log
+.DS_Store

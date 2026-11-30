@@ -23,26 +23,81 @@ Paid `/verify` and `/services` calls return the x402 402 quote unless the develo
 | `packages/langchain-js` | `langchain-invar402` (npm) | LangChain tools (JavaScript) |
 | `packages/ai-sdk` | `invar402-ai-sdk` (npm) | Vercel AI SDK tool factory |
 
-Names were still unpublished (available) on npm and PyPI as of 29 Nov 2026, 11:51 PM PT (America/Los_Angeles). See [PUBLISH.md](./PUBLISH.md) for the exact publish commands.
+All of these names are published. See [PUBLISH.md](./PUBLISH.md) for later release commands.
 
 ## Install
 
+The MCP server is [`invar402-mcp`](https://www.npmjs.com/package/invar402-mcp) on npm, currently `0.1.1`. Listings: [mcp.so](https://mcp.so/server/invar402/invar402-mcp) and [Glama](https://glama.ai/mcp/servers/dumeinao441-ux/invar402-mcp).
+
+### npx (recommended)
+
+No global install is required:
+
 ```bash
-npm install -g invar402-mcp
-# or run without a global install:
 npx -y invar402-mcp
 ```
 
-Python plugins (after PyPI publish):
+Or `npm install -g invar402-mcp`.
+
+Claude Desktop, Cursor, or mcp.so:
+
+```json
+{
+  "mcpServers": {
+    "invar402": {
+      "command": "npx",
+      "args": ["-y", "invar402-mcp"]
+    }
+  }
+}
+```
+
+Optional environment: `INVAR402_BASE` (API base, default `https://invar402.com`) and `INVAR402_LABEL` (included in the User-Agent).
+
+### Docker
+
+The `Dockerfile` at the repo root starts the stdio server with no secrets. stdin must stay attached (`-i`); there is no HTTP port.
+
+```bash
+git clone https://github.com/dumeinao441-ux/invar402-mcp.git
+cd invar402-mcp
+docker build -t invar402-mcp .
+docker run --rm -i invar402-mcp
+```
+
+```json
+{
+  "mcpServers": {
+    "invar402": {
+      "command": "docker",
+      "args": ["run", "--rm", "-i", "invar402-mcp"]
+    }
+  }
+}
+```
+
+Pass optional env with `-e INVAR402_BASE=...` and `-e INVAR402_LABEL=...`. `podman` works with the same flags. Glama builds this Dockerfile for its listing once their review finishes.
+
+### From a local checkout
+
+```bash
+git clone https://github.com/dumeinao441-ux/invar402-mcp.git
+cd invar402-mcp
+node bin/invar402-mcp.js
+```
+
+To pin a checkout in a client, use `"command": "node"` and `"args": ["/absolute/path/to/invar402-mcp/bin/invar402-mcp.js"]`. `src/index.mjs` also works.
+
+### Python and other npm packages
 
 ```bash
 pip install langchain-invar402
 pip install invar402-agentkit
 ```
 
-Other npm packages: `npm install invar402-client`, `npm install invar402-agentkit`, `npm install langchain-invar402`, `npm install invar402-ai-sdk`.
+Other npm packages: `npm install invar402-client`, `npm install invar402-agentkit`, `npm install langchain-invar402`, `npm install invar402-ai-sdk`. PyPI: [`langchain-invar402`](https://pypi.org/project/langchain-invar402/), [`invar402-agentkit`](https://pypi.org/project/invar402-agentkit/).
 
-To run tests from source:
+### Tests from source
 
 ```bash
 git clone https://github.com/dumeinao441-ux/invar402-mcp.git
@@ -57,31 +112,7 @@ Set `INVAR402_LIVE=0` to skip the live smoke test.
 
 A stdio [MCP](https://modelcontextprotocol.io) server. It adds Invar402's free discovery tools and unpaid paid-route quotes to an agent's tool list. When `/verify` or `/services` requires payment, the tool returns the x402 quote in-band. The host agent's own wallet decides whether to pay.
 
-Requires Node.js 18 or later. Zero dependencies.
-
-```bash
-npx -y invar402-mcp
-```
-
-Optional environment:
-
-- `INVAR402_BASE` — API base, default `https://invar402.com`
-- `INVAR402_LABEL` — included in the User-Agent
-
-### Claude Desktop, Cursor, or mcp.so
-
-```json
-{
-  "mcpServers": {
-    "invar402": {
-      "command": "npx",
-      "args": ["-y", "invar402-mcp"]
-    }
-  }
-}
-```
-
-To pin a local checkout instead, use `"command": "node"` and `"args": ["/absolute/path/to/invar402-mcp/src/index.mjs"]`.
+Requires Node.js 18 or later. Zero dependencies. Use the npx, Docker, or checkout commands in [Install](#install).
 
 ### Tools
 

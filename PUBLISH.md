@@ -1,8 +1,12 @@
 # Publishing
 
-Nothing has been published yet. Do not run the commands below until Mike has reviewed the dry-run set and given a final yes. Do not put a private key, npm token, or PyPI token in the repo. PyPI publishes through GitHub Actions trusted publishing (OIDC). Never create or store a PyPI API token for this.
+Live as of 30 Nov 2026, 1:17 AM PT (America/Los_Angeles):
 
-Checked again 29 Nov 2026, 11:51 PM PT (America/Los_Angeles): these names were all unpublished (HTTP 404) on npm and PyPI. The npm org `@invar402` does not exist, so unscoped names are used.
+- npm `invar402-mcp` `0.1.1` (includes `mcpName`: `io.github.dumeinao441-ux/invar402-mcp`)
+- npm `0.1.0`: `invar402-client`, `invar402-agentkit`, `langchain-invar402`, `invar402-ai-sdk`
+- PyPI `0.1.0`: `langchain-invar402`, `invar402-agentkit`
+
+Do not republish an existing version. Do not put a private key, npm token, or PyPI token in the repo. PyPI publishes through GitHub Actions trusted publishing (OIDC). Never create or store a PyPI API token for this. The npm org `@invar402` does not exist, so unscoped names are used. Later releases still need Mike's yes.
 
 ## What Mike must do on PyPI first
 
@@ -43,7 +47,7 @@ cd ../langchain-js && npm publish --access public
 cd ../ai-sdk && npm publish --access public
 ```
 
-Package names: `invar402-client`, `invar402-mcp`, `invar402-agentkit`, `langchain-invar402`, `invar402-ai-sdk`. All version `0.1.0`.
+Package names: `invar402-client`, `invar402-mcp`, `invar402-agentkit`, `langchain-invar402`, `invar402-ai-sdk`. Current versions: `invar402-mcp` `0.1.1`, the others `0.1.0`. Bump before a later publish.
 
 ## PyPI (Python), after the final yes
 
@@ -56,9 +60,9 @@ Package names: `langchain-invar402`, `invar402-agentkit`. Both version `0.1.0`.
 
 ## Official MCP registry
 
-After `invar402-mcp` is on npm, use the official MCP publisher with the `server.json` at the repo root (`name`: `io.github.dumeinao441-ux/invar402-mcp`). Do not run `mcp-publisher publish` until that step is separately approved.
+`server.json` at the repo root uses `name`: `io.github.dumeinao441-ux/invar402-mcp`. First publish of `0.1.1` to the official registry was approved 30 Nov 2026. Later versions still need a separate yes. Install `mcp-publisher` in user space and authenticate with `mcp-publisher login github`.
 
-## mcp.so config (after npm is live)
+## mcp.so config
 
 ```json
 {
