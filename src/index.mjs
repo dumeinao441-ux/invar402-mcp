@@ -24,6 +24,7 @@ const TOOLS = [
   { name: "watch_create", description: "Create a free grade-drop watchlist. Pass ids (comma-separated or array) and an optional threshold grade (A-F). Returns a 30-day token. This server never pays and stores no keys.", inputSchema: { type: "object", properties: { ids: { type: "string", description: "Comma-separated catalog ids, e.g. 19,14,58" }, threshold: { type: "string", description: "Optional grade A, B, C, D, or F" } }, required: ["ids"], additionalProperties: false } },
   { name: "watch_changes", description: "Poll grade changes on a watchlist since the last poll. Pass the token from watch_create. This server never pays.", inputSchema: { type: "object", properties: { token: { type: "string" } }, required: ["token"], additionalProperties: false } },
   { name: "get_history", description: "Free daily score and uptime history for one catalog service. Pass id and optional days (1-90, default 30). Days with no stored observation are null. data_since is the first stored day for that service. This server never pays.", inputSchema: { type: "object", properties: { id: { type: "integer" }, days: { type: "integer", minimum: 1, maximum: 90 } }, required: ["id"], additionalProperties: false } },
+  { name: "seller_selfcheck", description: "Free unpaid seller self-check of one https x402 endpoint. Reports reachability, latency, HTTP 402, quote validity, CDP/Bazaar pitfalls, and catalog grade. This server never pays and never follows a payment.", inputSchema: { type: "object", properties: { url: { type: "string", description: "Absolute https URL of the seller endpoint" } }, required: ["url"], additionalProperties: false } },
 ];
 
 function qs(params) {
@@ -110,6 +111,10 @@ async function callTool(name, args) {
   if (name === "get_history") {
     if (args.id === undefined) return { status: 400, paymentRequired: false, body: { error: "pass id" }, url: BASE + "/history" };
     return getJson("/history" + qs({ id: args.id, days: args.days }));
+  }
+  if (name === "seller_selfcheck") {
+    if (!args.url) return { status: 400, paymentRequired: false, body: { error: "pass url" }, url: BASE + "/selfcheck" };
+    return getJson("/selfcheck" + qs({ url: args.url }));
   }
   return { status: 404, paymentRequired: false, body: { error: "unknown_tool", name }, url: null };
 }

@@ -35,6 +35,7 @@ function startMock() {
       }
       if (url.pathname.endsWith("/changes") && url.pathname.startsWith("/watch/")) return send(200, { count: 0, dropped_count: 0, changes: [], note: "seed/test" });
       if (url.pathname === "/history") return send(200, { id: Number(url.searchParams.get("id")), days: Number(url.searchParams.get("days") || 30), data_since: "2026-11-24", points: [{ date: "2026-11-24", grade: "A", trust_score: 92.5, probes_up: 4, probes_down: 0, uptime_pct: 100, paid_delivery: null }], note: "seed/test" });
+      if (url.pathname === "/selfcheck") return send(200, { url: url.searchParams.get("url"), reachable: true, http_402: true, x402_version: 2, paid: false, pitfalls: [], note: "seed/test" });
       send(404, { error: "not_found" });
     });
     server.listen(0, "127.0.0.1", () => resolve(server));
@@ -78,7 +79,7 @@ try {
   assert.equal(init.result.serverInfo.name, "invar402-mcp");
   const listed = await rpc(child, { jsonrpc: "2.0", id: 2, method: "tools/list" });
   const names = listed.result.tools.map((t) => t.name);
-  for (const n of ["health", "search", "recommend", "verify", "services", "check", "preview", "leaderboard", "rankings", "compare", "verify_bulk", "watch_create", "watch_changes", "get_history"]) {
+  for (const n of ["health", "search", "recommend", "verify", "services", "check", "preview", "leaderboard", "rankings", "compare", "verify_bulk", "watch_create", "watch_changes", "get_history", "seller_selfcheck"]) {
     assert.ok(names.includes(n), "missing tool " + n);
   }
   const health = await rpc(child, { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "health", arguments: {} } });
@@ -114,8 +115,14 @@ try {
   assert.ok(histBody.paymentRequired !== true);
   assert.equal(histBody.body.id, 19);
   assert.equal(histBody.body.data_since, "2026-11-24");
-  assert.doesNotMatch(wct + wch.result.content[0].text + hist.result.content[0].text, /CDP_API|PRIVATE_KEY|WALLET_PRIVATE_KEY/);
-  console.log("ok    MCP stdio tools + unpaid verify/verify_bulk quotes, watch tools, and get_history, no auto-pay");
+  const sc = await rpc(child, { jsonrpc: "2.0", id: 12, method: "tools/call", params: { name: "seller_selfcheck", arguments: { url: "https://good.example.com/v1" } } });
+  const scBody = JSON.parse(sc.result.content[0].text);
+  assert.equal(scBody.status, 200);
+  assert.ok(scBody.paymentRequired !== true);
+  assert.equal(scBody.body.paid, false);
+  assert.equal(scBody.body.http_402, true);
+  assert.doesNotMatch(wct + wch.result.content[0].text + hist.result.content[0].text + sc.result.content[0].text, /CDP_API|PRIVATE_KEY|WALLET_PRIVATE_KEY/);
+  console.log("ok    MCP stdio tools + unpaid quotes, watch, get_history, and seller_selfcheck, no auto-pay");
 } finally {
   child.kill();
   mock.close();

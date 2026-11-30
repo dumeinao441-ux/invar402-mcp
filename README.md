@@ -93,6 +93,7 @@ Free routes (rate-limited by the API):
 - `watch_create` — Create a free grade-drop watchlist (`ids`, optional `threshold`); returns a 30-day token
 - `watch_changes` — Poll grade changes since the last poll (`token`)
 - `get_history` — Daily score and uptime history for one service (`id`, optional `days`); days with no stored observation are null
+- `seller_selfcheck` — Unpaid self-check of one https x402 endpoint (`url`); never pays
 
 Unpaid paid routes (this server does not pay):
 
