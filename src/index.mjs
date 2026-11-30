@@ -21,6 +21,8 @@ const TOOLS = [
   { name: "verify", description: "Unpaid GET /verify. If payment is required, returns the 402 quote; this server never pays.", inputSchema: { type: "object", properties: { id: { type: "integer" }, url: { type: "string" } }, additionalProperties: false } },
   { name: "services", description: "Unpaid GET /services. If payment is required, returns the 402 quote; this server never pays.", inputSchema: { type: "object", properties: { category: { type: "string" }, level: { type: "string" }, q: { type: "string" }, limit: { type: "integer" } }, additionalProperties: false } },
   { name: "verify_bulk", description: "Unpaid GET /verify/bulk for up to 20 catalog ids. If payment is required, returns the 402 quote; this server never pays.", inputSchema: { type: "object", properties: { ids: { type: "string", description: "Comma-separated catalog ids, e.g. 19,14,58" } }, required: ["ids"], additionalProperties: false } },
+  { name: "watch_create", description: "Create a free grade-drop watchlist. Pass ids (comma-separated or array) and an optional threshold grade (A-F). Returns a 30-day token. This server never pays and stores no keys.", inputSchema: { type: "object", properties: { ids: { type: "string", description: "Comma-separated catalog ids, e.g. 19,14,58" }, threshold: { type: "string", description: "Optional grade A, B, C, D, or F" } }, required: ["ids"], additionalProperties: false } },
+  { name: "watch_changes", description: "Poll grade changes on a watchlist since the last poll. Pass the token from watch_create. This server never pays.", inputSchema: { type: "object", properties: { token: { type: "string" } }, required: ["token"], additionalProperties: false } },
 ];
 
 function qs(params) {
@@ -31,6 +33,15 @@ function qs(params) {
   }
   const s = sp.toString();
   return s ? "?" + s : "";
+}
+
+async function postJson(path, payload) {
+  const url = BASE + path;
+  const res = await fetch(url, { method: "POST", headers: { "user-agent": UA, accept: "application/json", "content-type": "application/json" }, body: JSON.stringify(payload || {}), redirect: "follow" });
+  const text = await res.text();
+  let body;
+  try { body = JSON.parse(text); } catch { body = { raw: text.slice(0, 2000) }; }
+  return { status: res.status, paymentRequired: false, body, url };
 }
 
 async function getJson(path) {
@@ -85,6 +96,15 @@ async function callTool(name, args) {
       out.body = { note: "Payment required. This MCP server never pays or stores keys. Use an x402 client if you want the bulk record.", quote: out.body, url: out.url };
     }
     return out;
+  }
+  if (name === "watch_create") {
+    if (!args.ids) return { status: 400, paymentRequired: false, body: { error: "pass ids" }, url: BASE + "/watch" };
+    const ids = String(args.ids).split(/[,\s]+/).filter(Boolean).map((x) => (/^\d+$/.test(x) ? Number(x) : x));
+    return postJson("/watch", { ids, threshold: args.threshold });
+  }
+  if (name === "watch_changes") {
+    if (!args.token) return { status: 400, paymentRequired: false, body: { error: "pass token" }, url: BASE + "/watch" };
+    return getJson("/watch/" + encodeURIComponent(args.token) + "/changes");
   }
   return { status: 404, paymentRequired: false, body: { error: "unknown_tool", name }, url: null };
 }

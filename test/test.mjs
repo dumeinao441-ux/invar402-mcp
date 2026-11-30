@@ -23,6 +23,17 @@ function startMock() {
       if (url.pathname === "/compare") return send(200, { category: "crypto-price", items: [{ id: 58, role: "peer", price_usdc: 0.001, grade: "A", delivery_status: "verified", value_pick: true }], value_pick: { id: 58, reason: "Lowest price among paid-delivery verified services in this set ($0.001 USDC)." } });
       if (url.pathname === "/verify") return send(402, { x402Version: 2, error: "payment required", accepts: [{ amount: "2000" }] });
       if (url.pathname === "/verify/bulk") return send(402, { x402Version: 2, error: "payment required", accepts: [{ amount: "10000" }], resource: { serviceName: "Invar402 bulk trust scores" } });
+      if (url.pathname === "/watch" && req.method === "POST") {
+        let raw = "";
+        req.on("data", (c) => { raw += c; });
+        req.on("end", () => {
+          let ids = [];
+          try { ids = JSON.parse(raw || "{}").ids || []; } catch { ids = []; }
+          return send(201, { token: "ab" + "cd"*31, poll: "/watch/abcd/changes", ids, threshold: null, expires_in_days: 30, note: "seed/test" });
+        });
+        return;
+      }
+      if (url.pathname.endsWith("/changes") && url.pathname.startsWith("/watch/")) return send(200, { count: 0, dropped_count: 0, changes: [], note: "seed/test" });
       send(404, { error: "not_found" });
     });
     server.listen(0, "127.0.0.1", () => resolve(server));
@@ -66,7 +77,7 @@ try {
   assert.equal(init.result.serverInfo.name, "invar402-mcp");
   const listed = await rpc(child, { jsonrpc: "2.0", id: 2, method: "tools/list" });
   const names = listed.result.tools.map((t) => t.name);
-  for (const n of ["health", "search", "recommend", "verify", "services", "check", "preview", "leaderboard", "rankings", "compare", "verify_bulk"]) {
+  for (const n of ["health", "search", "recommend", "verify", "services", "check", "preview", "leaderboard", "rankings", "compare", "verify_bulk", "watch_create", "watch_changes"]) {
     assert.ok(names.includes(n), "missing tool " + n);
   }
   const health = await rpc(child, { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "health", arguments: {} } });
@@ -90,7 +101,14 @@ try {
   assert.match(btext, /never pays/);
   assert.match(btext, /10000/);
   assert.doesNotMatch(btext, /CDP_API|PRIVATE_KEY|WALLET_PRIVATE_KEY/);
-  console.log("ok    MCP stdio tools + unpaid verify and verify_bulk return 402 quotes, no auto-pay");
+  const wcreate = await rpc(child, { jsonrpc: "2.0", id: 9, method: "tools/call", params: { name: "watch_create", arguments: { ids: "19,14" } } });
+  const wct = wcreate.result.content[0].text;
+  assert.match(wct, /"token"/);
+  assert.match(wct, /expires_in_days/);
+  const wch = await rpc(child, { jsonrpc: "2.0", id: 10, method: "tools/call", params: { name: "watch_changes", arguments: { token: "ab" + "cd".repeat(31) } } });
+  assert.match(wch.result.content[0].text, /"changes"/);
+  assert.doesNotMatch(wct + wch.result.content[0].text, /CDP_API|PRIVATE_KEY|WALLET_PRIVATE_KEY/);
+  console.log("ok    MCP stdio tools + unpaid verify/verify_bulk quotes and watch_create/watch_changes, no auto-pay");
 } finally {
   child.kill();
   mock.close();

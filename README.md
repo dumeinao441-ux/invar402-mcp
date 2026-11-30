@@ -90,6 +90,8 @@ Free routes (rate-limited by the API):
 - `leaderboard` — Host-level mean scores
 - `rankings` — Category rankings (omit `category` to list categories; pass e.g. `crypto-price` or `weather` for a ranked list)
 - `compare` — Price-vs-quality compare (`id`, `q`, or `category`) with a `value_pick`
+- `watch_create` — Create a free grade-drop watchlist (`ids`, optional `threshold`); returns a 30-day token
+- `watch_changes` — Poll grade changes since the last poll (`token`)
 
 Unpaid paid routes (this server does not pay):
 
