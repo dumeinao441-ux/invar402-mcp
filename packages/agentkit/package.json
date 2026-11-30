@@ -43,7 +43,7 @@
     "test": "tsc && node test/test.mjs"
   },
   "dependencies": {
-    "invar402-client": "file:../client"
+    "invar402-client": "^0.1.0"
   },
   "peerDependencies": {
     "@coinbase/agentkit": ">=0.7.0",
@@ -53,5 +53,6 @@
     "@coinbase/agentkit": "^0.10.4",
     "typescript": "^5.9.0",
     "zod": "^3.25.0"
-  }
+  },
+  "author": "invar402"
 }

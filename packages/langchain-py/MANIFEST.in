@@ -1,0 +1,7 @@
+include LICENSE README.md pyproject.toml
+recursive-include src *
+prune tests
+prune .venv
+prune venv
+prune dist
+global-exclude *.pyc __pycache__ .pytest_cache *.egg-info

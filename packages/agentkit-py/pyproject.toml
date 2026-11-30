@@ -4,8 +4,9 @@ version = "0.1.0"
 description = "Coinbase AgentKit (Python) action provider for Invar402. Never holds payment keys and never pays automatically."
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
-authors = [{ name = "Invar402" }]
+authors = [{ name = "invar402" }]
 keywords = ["invar402", "agentkit", "coinbase", "x402", "agents"]
 classifiers = [
   "Programming Language :: Python :: 3",

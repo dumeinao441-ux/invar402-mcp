@@ -1,5 +1,8 @@
 # invar402-agentkit (Python)
 
+[![PyPI](https://img.shields.io/pypi/v/invar402-agentkit.svg)](https://pypi.org/project/invar402-agentkit/)
+
+
 Coinbase AgentKit (Python) action provider for [Invar402](https://invar402.com).
 
 This package never holds a wallet, API key, or facilitator secret, and it never pays automatically. The AgentKit wallet is **not** used to settle Invar402 payments. Paid `/verify` is settled only if you pass **both** `pay_with_x402=True` and a host-provided `x402_fetch` wrapper.

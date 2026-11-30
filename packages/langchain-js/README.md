@@ -1,5 +1,8 @@
 # langchain-invar402
 
+[![npm](https://img.shields.io/npm/v/langchain-invar402.svg)](https://www.npmjs.com/package/langchain-invar402)
+
+
 LangChain JS tools for [Invar402](https://invar402.com).
 
 This package never holds a wallet, API key, or facilitator secret, and it never pays automatically. Paid `/verify` returns the x402 quote unless you pass **both** `payWithX402: true` and a host-provided `x402Fetch` wrapper.

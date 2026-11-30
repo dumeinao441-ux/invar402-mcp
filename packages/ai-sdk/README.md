@@ -1,5 +1,8 @@
 # invar402-ai-sdk
 
+[![npm](https://img.shields.io/npm/v/invar402-ai-sdk.svg)](https://www.npmjs.com/package/invar402-ai-sdk)
+
+
 Vercel AI SDK tool factory for [Invar402](https://invar402.com).
 
 This package never holds a wallet, API key, or facilitator secret, and it never pays automatically. Paid `/verify` returns the x402 quote unless you pass **both** `payWithX402: true` and a host-provided `x402Fetch` wrapper.

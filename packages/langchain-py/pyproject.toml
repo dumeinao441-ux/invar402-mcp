@@ -4,8 +4,9 @@ version = "0.1.0"
 description = "LangChain tools for Invar402 paid-delivery trust scores. Never holds payment keys and never pays automatically."
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
-authors = [{ name = "Invar402" }]
+authors = [{ name = "invar402" }]
 keywords = ["invar402", "langchain", "x402", "agents", "trust"]
 classifiers = [
   "Programming Language :: Python :: 3",

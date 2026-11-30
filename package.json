@@ -6,13 +6,14 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "invar402-mcp": "./src/index.mjs"
+    "invar402-mcp": "bin/invar402-mcp.js"
   },
   "files": [
     "src",
     "README.md",
     "LICENSE",
-    "server.json"
+    "server.json",
+    "bin"
   ],
   "repository": {
     "type": "git",
@@ -39,5 +40,6 @@
     "test": "node test/test.mjs",
     "test:all": "bash scripts/test-all.sh",
     "test:live": "node packages/client/test/live-smoke.mjs"
-  }
+  },
+  "author": "invar402"
 }

@@ -1,5 +1,8 @@
 # invar402-agentkit
 
+[![npm](https://img.shields.io/npm/v/invar402-agentkit.svg)](https://www.npmjs.com/package/invar402-agentkit)
+
+
 Coinbase AgentKit action provider for [Invar402](https://invar402.com). Adds free discovery actions and an unpaid `/verify` lookup to an AgentKit agent.
 
 This package never holds a wallet, API key, or facilitator secret, and it never pays automatically. The AgentKit wallet provider is **not** used to settle Invar402 payments, even when one is attached. Paid `/verify` is settled only if you pass **both** `payWithX402: true` and a host-provided `x402Fetch` wrapper.

@@ -1,0 +1,71 @@
+# Trusted publishing to PyPI via OIDC. No API tokens.
+# Do not run this workflow until Mike has added pending publishers on PyPI
+# and has given a final yes. Manual dispatch or a pypi-v* tag only.
+name: pypi-publish
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "pypi-v*"
+
+# Never grant id-token at the workflow level.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Python distributions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build
+        run: python3 -m pip install --upgrade pip build
+      - name: Build packages
+        run: |
+          python3 -m build packages/langchain-py
+          python3 -m build packages/agentkit-py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-dists
+          path: |
+            packages/langchain-py/dist/
+            packages/agentkit-py/dist/
+          if-no-files-found: error
+
+  publish-langchain-invar402:
+    name: Publish langchain-invar402
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi-langchain-invar402
+      url: https://pypi.org/project/langchain-invar402/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-dists
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: packages/langchain-py/dist/
+
+  publish-invar402-agentkit:
+    name: Publish invar402-agentkit
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi-invar402-agentkit
+      url: https://pypi.org/project/invar402-agentkit/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-dists
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: packages/agentkit-py/dist/

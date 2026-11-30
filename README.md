@@ -1,5 +1,8 @@
 # Invar402 public packages
 
+[![npm](https://img.shields.io/npm/v/invar402-mcp.svg)](https://www.npmjs.com/package/invar402-mcp)
+[![PyPI](https://img.shields.io/pypi/v/langchain-invar402.svg)](https://pypi.org/project/langchain-invar402/)
+
 This repository holds the [Invar402](https://invar402.com) MCP server and thin plugins for other agent frameworks. Every package is our own MIT-licensed code. None of them hold a wallet, API key, or facilitator secret, and none of them pay automatically.
 
 Website: https://invar402.com
@@ -20,7 +23,26 @@ Paid `/verify` and `/services` calls return the x402 402 quote unless the develo
 | `packages/langchain-js` | `langchain-invar402` (npm) | LangChain tools (JavaScript) |
 | `packages/ai-sdk` | `invar402-ai-sdk` (npm) | Vercel AI SDK tool factory |
 
-These names were unpublished (available) on npm and PyPI as of 29 Nov 2026. They are **not published yet**. Until then, clone this repository and install the folder you need. See [PUBLISH.md](./PUBLISH.md) for the exact publish commands.
+Names were still unpublished (available) on npm and PyPI as of 29 Nov 2026, 11:51 PM PT (America/Los_Angeles). See [PUBLISH.md](./PUBLISH.md) for the exact publish commands.
+
+## Install
+
+```bash
+npm install -g invar402-mcp
+# or run without a global install:
+npx -y invar402-mcp
+```
+
+Python plugins (after PyPI publish):
+
+```bash
+pip install langchain-invar402
+pip install invar402-agentkit
+```
+
+Other npm packages: `npm install invar402-client`, `npm install invar402-agentkit`, `npm install langchain-invar402`, `npm install invar402-ai-sdk`.
+
+To run tests from source:
 
 ```bash
 git clone https://github.com/dumeinao441-ux/invar402-mcp.git
@@ -38,9 +60,7 @@ A stdio [MCP](https://modelcontextprotocol.io) server. It adds Invar402's free d
 Requires Node.js 18 or later. Zero dependencies.
 
 ```bash
-git clone https://github.com/dumeinao441-ux/invar402-mcp.git
-cd invar402-mcp
-node src/index.mjs
+npx -y invar402-mcp
 ```
 
 Optional environment:
@@ -48,35 +68,20 @@ Optional environment:
 - `INVAR402_BASE` — API base, default `https://invar402.com`
 - `INVAR402_LABEL` — included in the User-Agent
 
-### Claude Desktop
-
-Add this to the Claude Desktop MCP config (then restart Claude):
+### Claude Desktop, Cursor, or mcp.so
 
 ```json
 {
   "mcpServers": {
     "invar402": {
-      "command": "node",
-      "args": ["/absolute/path/to/invar402-mcp/src/index.mjs"]
+      "command": "npx",
+      "args": ["-y", "invar402-mcp"]
     }
   }
 }
 ```
 
-### Cursor
-
-Add this to `.cursor/mcp.json` or the Cursor MCP settings:
-
-```json
-{
-  "mcpServers": {
-    "invar402": {
-      "command": "node",
-      "args": ["/absolute/path/to/invar402-mcp/src/index.mjs"]
-    }
-  }
-}
-```
+To pin a local checkout instead, use `"command": "node"` and `"args": ["/absolute/path/to/invar402-mcp/src/index.mjs"]`.
 
 ### Tools
 

@@ -40,5 +40,6 @@
   "scripts": {
     "test": "node test/test.mjs",
     "test:live": "node test/live-smoke.mjs"
-  }
+  },
+  "author": "invar402"
 }

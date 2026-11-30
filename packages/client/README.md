@@ -1,5 +1,8 @@
 # invar402-client
 
+[![npm](https://img.shields.io/npm/v/invar402-client.svg)](https://www.npmjs.com/package/invar402-client)
+
+
 HTTP client for [Invar402](https://invar402.com). Shared by the AgentKit, LangChain, and Vercel AI SDK plugins in this repository.
 
 The client never holds a wallet, API key, or facilitator secret, and it never pays automatically. Paid `/verify` and `/services` calls return the x402 402 quote unless you opt in with **both** `payWithX402: true` and a host-provided `x402Fetch` wrapper (for example `wrapFetchWithPayment` from `@x402/fetch`). This package will not build a payer from a private key.
