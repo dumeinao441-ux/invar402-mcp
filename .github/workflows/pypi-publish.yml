@@ -49,6 +49,9 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: python-dists
+          # upload-artifact strips the common packages/ prefix, so this
+          # restores packages/langchain-py/dist and packages/agentkit-py/dist.
+          path: packages
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: packages/langchain-py/dist/
@@ -66,6 +69,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: python-dists
+          path: packages
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: packages/agentkit-py/dist/
