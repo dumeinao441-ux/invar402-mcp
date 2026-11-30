@@ -34,6 +34,7 @@ function startMock() {
         return;
       }
       if (url.pathname.endsWith("/changes") && url.pathname.startsWith("/watch/")) return send(200, { count: 0, dropped_count: 0, changes: [], note: "seed/test" });
+      if (url.pathname === "/history") return send(200, { id: Number(url.searchParams.get("id")), days: Number(url.searchParams.get("days") || 30), data_since: "2026-11-24", points: [{ date: "2026-11-24", grade: "A", trust_score: 92.5, probes_up: 4, probes_down: 0, uptime_pct: 100, paid_delivery: null }], note: "seed/test" });
       send(404, { error: "not_found" });
     });
     server.listen(0, "127.0.0.1", () => resolve(server));
@@ -77,7 +78,7 @@ try {
   assert.equal(init.result.serverInfo.name, "invar402-mcp");
   const listed = await rpc(child, { jsonrpc: "2.0", id: 2, method: "tools/list" });
   const names = listed.result.tools.map((t) => t.name);
-  for (const n of ["health", "search", "recommend", "verify", "services", "check", "preview", "leaderboard", "rankings", "compare", "verify_bulk", "watch_create", "watch_changes"]) {
+  for (const n of ["health", "search", "recommend", "verify", "services", "check", "preview", "leaderboard", "rankings", "compare", "verify_bulk", "watch_create", "watch_changes", "get_history"]) {
     assert.ok(names.includes(n), "missing tool " + n);
   }
   const health = await rpc(child, { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "health", arguments: {} } });
@@ -107,8 +108,14 @@ try {
   assert.match(wct, /expires_in_days/);
   const wch = await rpc(child, { jsonrpc: "2.0", id: 10, method: "tools/call", params: { name: "watch_changes", arguments: { token: "ab" + "cd".repeat(31) } } });
   assert.match(wch.result.content[0].text, /"changes"/);
-  assert.doesNotMatch(wct + wch.result.content[0].text, /CDP_API|PRIVATE_KEY|WALLET_PRIVATE_KEY/);
-  console.log("ok    MCP stdio tools + unpaid verify/verify_bulk quotes and watch_create/watch_changes, no auto-pay");
+  const hist = await rpc(child, { jsonrpc: "2.0", id: 11, method: "tools/call", params: { name: "get_history", arguments: { id: 19, days: 30 } } });
+  const histBody = JSON.parse(hist.result.content[0].text);
+  assert.equal(histBody.status, 200);
+  assert.ok(histBody.paymentRequired !== true);
+  assert.equal(histBody.body.id, 19);
+  assert.equal(histBody.body.data_since, "2026-11-24");
+  assert.doesNotMatch(wct + wch.result.content[0].text + hist.result.content[0].text, /CDP_API|PRIVATE_KEY|WALLET_PRIVATE_KEY/);
+  console.log("ok    MCP stdio tools + unpaid verify/verify_bulk quotes, watch tools, and get_history, no auto-pay");
 } finally {
   child.kill();
   mock.close();

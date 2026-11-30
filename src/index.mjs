@@ -23,6 +23,7 @@ const TOOLS = [
   { name: "verify_bulk", description: "Unpaid GET /verify/bulk for up to 20 catalog ids. If payment is required, returns the 402 quote; this server never pays.", inputSchema: { type: "object", properties: { ids: { type: "string", description: "Comma-separated catalog ids, e.g. 19,14,58" } }, required: ["ids"], additionalProperties: false } },
   { name: "watch_create", description: "Create a free grade-drop watchlist. Pass ids (comma-separated or array) and an optional threshold grade (A-F). Returns a 30-day token. This server never pays and stores no keys.", inputSchema: { type: "object", properties: { ids: { type: "string", description: "Comma-separated catalog ids, e.g. 19,14,58" }, threshold: { type: "string", description: "Optional grade A, B, C, D, or F" } }, required: ["ids"], additionalProperties: false } },
   { name: "watch_changes", description: "Poll grade changes on a watchlist since the last poll. Pass the token from watch_create. This server never pays.", inputSchema: { type: "object", properties: { token: { type: "string" } }, required: ["token"], additionalProperties: false } },
+  { name: "get_history", description: "Free daily score and uptime history for one catalog service. Pass id and optional days (1-90, default 30). Days with no stored observation are null. data_since is the first stored day for that service. This server never pays.", inputSchema: { type: "object", properties: { id: { type: "integer" }, days: { type: "integer", minimum: 1, maximum: 90 } }, required: ["id"], additionalProperties: false } },
 ];
 
 function qs(params) {
@@ -105,6 +106,10 @@ async function callTool(name, args) {
   if (name === "watch_changes") {
     if (!args.token) return { status: 400, paymentRequired: false, body: { error: "pass token" }, url: BASE + "/watch" };
     return getJson("/watch/" + encodeURIComponent(args.token) + "/changes");
+  }
+  if (name === "get_history") {
+    if (args.id === undefined) return { status: 400, paymentRequired: false, body: { error: "pass id" }, url: BASE + "/history" };
+    return getJson("/history" + qs({ id: args.id, days: args.days }));
   }
   return { status: 404, paymentRequired: false, body: { error: "unknown_tool", name }, url: null };
 }
