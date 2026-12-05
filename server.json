@@ -6,7 +6,7 @@
     "url": "https://github.com/dumeinao441-ux/invar402-mcp",
     "source": "github"
   },
-  "version": "0.1.1",
+  "version": "0.1.2",
   "packages": [
     {
       "registryType": "npm",
@@ -31,6 +31,12 @@
           "isSecret": false
         }
       ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://invar402.com/mcp"
     }
   ]
 }

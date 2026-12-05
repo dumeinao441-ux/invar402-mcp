@@ -29,6 +29,10 @@ All of these names are published. See [PUBLISH.md](./PUBLISH.md) for later relea
 
 The MCP server is [`invar402-mcp`](https://www.npmjs.com/package/invar402-mcp) on npm, currently `0.1.1`. Listings: [mcp.so](https://mcp.so/server/invar402/invar402-mcp) and [Glama](https://glama.ai/mcp/servers/dumeinao441-ux/invar402-mcp).
 
+A hosted copy needs no install and no key: add `https://invar402.com/mcp` (Streamable HTTP) as a remote MCP server. `verify` gives each caller 10 free checks per UTC day, then returns the x402 $0.002 quote; the other tools are free.
+
+[![dumeinao441-ux/invar402-mcp MCP server](https://glama.ai/mcp/servers/dumeinao441-ux/invar402-mcp/badges/score.svg)](https://glama.ai/mcp/servers/dumeinao441-ux/invar402-mcp)
+
 ### npx (recommended)
 
 No global install is required:
