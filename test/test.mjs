@@ -18,6 +18,11 @@ function startMock() {
       };
       if (url.pathname === "/health") return send(200, { ok: true, service: "Invar402", seed: "test" });
       if (url.pathname === "/search") return send(200, { count: 1, q: url.searchParams.get("q"), services: [{ id: 19, name: "demo", grade: "A", verify: "/verify?id=19" }] });
+      if (url.pathname === "/recommend/pick") {
+        const need = url.searchParams.get("need") || "";
+        if (need === "nomatch") return send(200, { need, count: 0, services: [], charged: false });
+        return send(402, { x402Version: 2, error: "payment required", accepts: [{ amount: "5000" }] });
+      }
       if (url.pathname === "/recommend") return send(200, { need: url.searchParams.get("need"), count: 1, services: [{ id: 19, recommendation: "proceed" }] });
       if (url.pathname === "/rankings") return send(200, { sort: "delivery_then_grade", category: url.searchParams.get("category") || null, categories: [{ category: "crypto-price", count: 1, top: { id: 58, grade: "A" } }], items: url.searchParams.get("category") ? [{ rank: 1, id: 58, grade: "A", delivery_status: "verified" }] : undefined });
       if (url.pathname === "/compare") return send(200, { category: "crypto-price", items: [{ id: 58, role: "peer", price_usdc: 0.001, grade: "A", delivery_status: "verified", value_pick: true }], value_pick: { id: 58, reason: "Lowest price among paid-delivery verified services in this set ($0.001 USDC)." } });
@@ -107,7 +112,7 @@ try {
   assert.equal(init.result.serverInfo.name, "invar402-mcp");
   const listed = await rpcContentLength(child, { jsonrpc: "2.0", id: 2, method: "tools/list" });
   const names = listed.result.tools.map((t) => t.name);
-  for (const n of ["health", "search", "recommend", "verify", "services", "check", "preview", "leaderboard", "rankings", "compare", "verify_bulk", "watch_create", "watch_changes", "get_history", "seller_selfcheck"]) {
+  for (const n of ["health", "search", "recommend", "verify", "pick", "services", "check", "preview", "leaderboard", "rankings", "compare", "verify_bulk", "watch_create", "watch_changes", "get_history", "seller_selfcheck"]) {
     assert.ok(names.includes(n), "missing tool " + n);
   }
   const health = await rpcContentLength(child, { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "health", arguments: {} } });
@@ -125,6 +130,21 @@ try {
   assert.match(vtext, /paymentRequired": true/);
   assert.match(vtext, /never pays/);
   assert.doesNotMatch(vtext, /CDP_API|PRIVATE_KEY|WALLET_PRIVATE_KEY/);
+  const pick402 = await rpcContentLength(child, { jsonrpc: "2.0", id: 13, method: "tools/call", params: { name: "pick", arguments: { need: "bitcoin mempool fees" } } });
+  const ptext = pick402.result.content[0].text;
+  assert.match(ptext, /paymentRequired": true/);
+  assert.match(ptext, /never pays/);
+  assert.match(ptext, /5000/);
+  assert.doesNotMatch(ptext, /CDP_API|PRIVATE_KEY|WALLET_PRIVATE_KEY/);
+  const pickEmpty = await rpcContentLength(child, { jsonrpc: "2.0", id: 14, method: "tools/call", params: { name: "pick", arguments: { need: "nomatch" } } });
+  const ebody = JSON.parse(pickEmpty.result.content[0].text);
+  assert.equal(ebody.status, 200);
+  assert.ok(ebody.paymentRequired !== true);
+  assert.equal(ebody.body.count, 0);
+  assert.equal(ebody.body.charged, false);
+  const pick400 = await rpcContentLength(child, { jsonrpc: "2.0", id: 15, method: "tools/call", params: { name: "pick", arguments: {} } });
+  const b400 = JSON.parse(pick400.result.content[0].text);
+  assert.equal(b400.status, 400);
   const bulk = await rpcContentLength(child, { jsonrpc: "2.0", id: 8, method: "tools/call", params: { name: "verify_bulk", arguments: { ids: "19,14" } } });
   const btext = bulk.result.content[0].text;
   assert.match(btext, /paymentRequired": true/);
@@ -150,7 +170,7 @@ try {
   assert.equal(scBody.body.paid, false);
   assert.equal(scBody.body.http_402, true);
   assert.doesNotMatch(wct + wch.result.content[0].text + hist.result.content[0].text + sc.result.content[0].text, /CDP_API|PRIVATE_KEY|WALLET_PRIVATE_KEY/);
-  assert.equal(init.result.serverInfo.version, "0.1.1");
+  assert.equal(init.result.serverInfo.version, "0.1.3");
   console.log("ok    MCP Content-Length framing tools + unpaid quotes, watch, get_history, and seller_selfcheck, no auto-pay");
 } finally {
   child.kill();
@@ -160,7 +180,7 @@ const ndjsonChild = spawnServer(base);
 try {
   const init = await rpcNdjson(ndjsonChild, { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "test-ndjson", version: "0" } } });
   assert.equal(init.result.serverInfo.name, "invar402-mcp");
-  assert.equal(init.result.serverInfo.version, "0.1.1");
+  assert.equal(init.result.serverInfo.version, "0.1.3");
   const listed = await rpcNdjson(ndjsonChild, { jsonrpc: "2.0", id: 2, method: "tools/list" });
   const names = listed.result.tools.map((t) => t.name);
   assert.ok(names.includes("health") && names.includes("search"));

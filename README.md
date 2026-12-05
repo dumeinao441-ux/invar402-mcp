@@ -27,7 +27,7 @@ All of these names are published. See [PUBLISH.md](./PUBLISH.md) for later relea
 
 ## Install
 
-The MCP server is [`invar402-mcp`](https://www.npmjs.com/package/invar402-mcp) on npm, currently `0.1.1`. Listings: [mcp.so](https://mcp.so/server/invar402/invar402-mcp) and [Glama](https://glama.ai/mcp/servers/dumeinao441-ux/invar402-mcp).
+The MCP server is [`invar402-mcp`](https://www.npmjs.com/package/invar402-mcp) on npm, currently `0.1.3`. Listings: [mcp.so](https://mcp.so/server/invar402/invar402-mcp) and [Glama](https://glama.ai/mcp/servers/dumeinao441-ux/invar402-mcp).
 
 A hosted copy needs no install and no key: add `https://invar402.com/mcp` (Streamable HTTP) as a remote MCP server. `verify` gives each caller 10 free checks per UTC day, then returns the x402 $0.002 quote; the other tools are free.
 
@@ -138,6 +138,7 @@ Free routes (rate-limited by the API):
 Unpaid paid routes (this server does not pay):
 
 - `verify` — GET `/verify`. If payment is required, returns the 402 quote
+- `pick` — GET `/recommend/pick`. Shares the 10 free checks a day with `verify`, then $0.005. If payment is required, returns the 402 quote. A search with no match is not charged
 - `services` — GET `/services`. If payment is required, returns the 402 quote
 - `verify_bulk` — GET `/verify/bulk?ids=...`. If payment is required, returns the 402 quote. Flat $0.01 USDC for up to 20 ids. This server never pays.
 

@@ -2,7 +2,7 @@
 
 Live as of 30 Nov 2026, 1:17 AM PT (America/Los_Angeles):
 
-- npm `invar402-mcp` `0.1.1` (includes `mcpName`: `io.github.dumeinao441-ux/invar402-mcp`)
+- npm `invar402-mcp` `0.1.3` (staged locally; not published until Mike says yes) (includes `mcpName`: `io.github.dumeinao441-ux/invar402-mcp`)
 - npm `0.1.0`: `invar402-client`, `invar402-agentkit`, `langchain-invar402`, `invar402-ai-sdk`
 - PyPI `0.1.0`: `langchain-invar402`, `invar402-agentkit`
 
@@ -47,7 +47,7 @@ cd ../langchain-js && npm publish --access public
 cd ../ai-sdk && npm publish --access public
 ```
 
-Package names: `invar402-client`, `invar402-mcp`, `invar402-agentkit`, `langchain-invar402`, `invar402-ai-sdk`. Current versions: `invar402-mcp` `0.1.1`, the others `0.1.0`. Bump before a later publish.
+Package names: `invar402-client`, `invar402-mcp`, `invar402-agentkit`, `langchain-invar402`, `invar402-ai-sdk`. Current versions: `invar402-mcp` `0.1.3` (staged locally, not published), the others `0.1.0`. Official MCP registry is still `0.1.2` until a separate yes. Bump before a later publish.
 
 ## PyPI (Python), after the final yes
 

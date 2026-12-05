@@ -74,7 +74,7 @@ try {
   await run("npm", ["pack", "--pack-destination", packDir], { cwd: repoRoot, label: "npm pack" });
   const files = (await readdir(packDir)).filter((f) => f.endsWith(".tgz"));
   assert.equal(files.length, 1, "expected one tarball, got " + files.join(", "));
-  assert.ok(files[0].includes("0.1.1"), "tarball name should include 0.1.1: " + files[0]);
+  assert.ok(files[0].includes("0.1.3"), "tarball name should include 0.1.3: " + files[0]);
   const tarball = join(packDir, files[0]);
 
   await writeFile(join(installDir, "package.json"), JSON.stringify({
@@ -101,7 +101,7 @@ try {
     params: { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "pack-npx", version: "0" } },
   });
   assert.equal(init.result.serverInfo.name, "invar402-mcp");
-  assert.equal(init.result.serverInfo.version, "0.1.1");
+  assert.equal(init.result.serverInfo.version, "0.1.3");
   const health = await rpcNdjson(child, {
     jsonrpc: "2.0",
     id: 2,

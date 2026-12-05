@@ -82,7 +82,7 @@ try {
     params: { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "docker-stdio", version: "0" } },
   });
   assert.equal(init.result.serverInfo.name, "invar402-mcp");
-  assert.equal(init.result.serverInfo.version, "0.1.1");
+  assert.equal(init.result.serverInfo.version, "0.1.3");
   const listed = await rpcNdjson(child, { jsonrpc: "2.0", id: 2, method: "tools/list" });
   const names = listed.result.tools.map((t) => t.name);
   assert.ok(names.includes("health") && names.includes("search"), "missing tools: " + names.join(","));

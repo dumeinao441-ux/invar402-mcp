@@ -1,6 +1,6 @@
 {
   "name": "invar402-mcp",
-  "version": "0.1.1",
+  "version": "0.1.3",
   "private": false,
   "description": "Invar402 MCP server and agent-framework plugins. Never holds payment keys and never pays automatically.",
   "license": "MIT",
